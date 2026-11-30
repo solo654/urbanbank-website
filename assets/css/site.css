@@ -330,7 +330,7 @@ body{overflow-x:hidden;height:auto;min-height:100%;background:var(--paper);color
 .p2{--w:clamp(120px,11.5vw,180px);right:max(var(--g),7vw);top:0}
 .p3{--w:clamp(104px,10vw,156px);left:16vw;bottom:9%}
 .p4{--w:clamp(140px,15vw,230px);right:max(var(--g),2.5vw);bottom:8%}
-.p5{--w:clamp(92px,8.6vw,132px);right:25vw;bottom:3%}
+.p5{--w:clamp(92px,8.6vw,132px);right:calc(max(var(--g),2.5vw) + clamp(140px,15vw,230px) + clamp(18px,2vw,36px));bottom:1%}
 .stats{display:flex;justify-content:center;gap:clamp(36px,8vw,120px);margin-top:clamp(120px,17vh,190px);flex-wrap:wrap;text-align:center}
 .stat .num{font-family:var(--f-display);font-size:clamp(46px,5.2vw,76px);line-height:1;letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
 .stat .lbl{display:block;margin-top:12px}
