@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#020816">
+<title>UrbanBank — Move payments forward together</title>
+<script>
+(function(){
+  var d=document.documentElement,w=d.clientWidth,h=window.innerHeight;
+  d.style.setProperty('--u',Math.min(w/1280,h/800));
+  d.style.setProperty('--vh',h+'px');
+  d.classList.add('js');
+  var rm0=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  d.classList.add(rm0?'no-motion':'motion');
+  var rm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!rm&&('animate' in d)){
+    d.classList.add('intro');
+    setTimeout(function(){d.classList.remove('intro')},4000);
+  }
+})();
+</script>
+<style>
+@font-face{font-family:"M Display";src:url(assets/fonts/m-display.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"M Sans";src:url(assets/fonts/m-sans.woff2) format("woff2");font-weight:400;font-display:block}
+@font-face{font-family:"M Sans";src:url(assets/fonts/m-sans-bold.woff2) format("woff2");font-weight:700;font-display:block}
+@font-face{font-family:"M Mono";src:url(assets/fonts/m-mono-geist.woff2) format("woff2");font-weight:700;font-display:block}
+
+:root{
+  --ink-bg:#020816; --glass:rgba(51,52,74,.6); --glass-blur:14px; --navy:rgba(45,56,92,.85);
+  --peach:#f2b380; --cta:#f93f28; --peach-ink:#331200; --white:#ffffff; --display:#f6f8fc;
+  --body:#cfd3e0; --chip:#c9ccd4; --rail:#989eac; --u:1; --vh:100vh; --cap-shift:0.05em;
+  --f-display:"M Display","ITC Avant Garde Gothic","Avant Garde","URW Gothic","Century Gothic",sans-serif;
+  --f-sans:"M Sans","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-mono:"M Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020816;color:#fff}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:geometricPrecision}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;border-radius:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:2px solid #f2b380;outline-offset:3px}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;width:100%;height:100vh;height:100dvh;height:var(--vh);min-height:100%;overflow:hidden;background:#020816;isolation:isolate}
+
+.photo{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0;will-change:transform;transform-origin:0 0}
+.js .photo{width:calc(1586px*var(--s,1));height:calc(992px*var(--s,1));transform:translate3d(var(--x0,0px),var(--y0,0px),0)}
+.photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;display:block;-webkit-user-select:none;user-select:none}
+/* .scene holds the photo plus the card rig, so everything drifts together.
+   Still-image motion: slow push-in and sideways drift, pivoting on the head top (830,530 of 1586×992)
+   so the head-to-CTA gap holds. Only while there is no real video src. */
+.scene{position:absolute;inset:0}
+.scene:has(video:not([src])){transform-origin:52.3% 53.4%;will-change:transform;animation:still-drift 14s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes still-drift{
+  0%  {transform:scale(1.015) translate3d(0,0,0)}
+  50% {transform:scale(1.03) translate3d(-0.35%,0,0)}
+  100%{transform:scale(1.045) translate3d(0.2%,0,0)}
+}
+
+/* Card rig: laid out in the photo's own 1586×992 pixel space, scaled with it.
+   Layer order: photo → card → hand cut-out (same pixels as the photo), so the card sits behind his fingers. */
+.rig{display:none}
+.js .rig{display:block;position:absolute;left:0;top:0;width:1586px;height:992px;transform-origin:0 0;transform:scale(var(--s,1));pointer-events:none}
+.rig .hand{position:absolute;left:770px;top:787px;width:215px;height:193px;display:block}
+.card-slot{position:absolute;left:var(--cx,764px);top:var(--cy,759.5px);width:112px;height:71px;transform:rotate(var(--cr,-25deg));transform-origin:50% 50%}
+.card{position:absolute;inset:0;border-radius:4.4px;overflow:hidden;color:#331200;
+  background:linear-gradient(105deg,#a9230f 0%,#d8321c 30%,#f93f28 58%,#ff6a48 84%,#ffa57e 100%);
+  box-shadow:0 5px 12px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.35),inset 0 0 0 .6px rgba(255,220,200,.35),inset 0 -10px 14px -8px rgba(40,6,0,.35)}
+.card .c-logo{position:absolute;left:8px;top:8px;width:10px;height:10px;display:block;overflow:visible}
+.card .c-word{position:absolute;left:21px;top:8.6px;font-family:var(--f-sans);font-size:8.4px;letter-spacing:-0.05px;line-height:1}
+.card .c-chip{position:absolute;left:9px;top:29px;width:14px;height:10.5px;border-radius:2px;
+  background:linear-gradient(135deg,#f6dc9a 0%,#c99a4a 55%,#f1cf87 100%);box-shadow:inset 0 0 0 .5px rgba(80,50,10,.5)}
+.card .c-num{position:absolute;left:9px;bottom:9px;font-family:var(--f-sans);font-weight:700;font-size:6.4px;letter-spacing:.5px;line-height:1;opacity:.75}
+.card .c-sheen{position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;transform:skewX(-18deg) translateX(-120%);
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,240,225,.55),rgba(255,255,255,0));mix-blend-mode:soft-light}
+.photo::after{content:"";position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,22,1) 0%,rgba(2,8,22,.55) 6%,rgba(2,8,22,.15) 14%,rgba(2,8,22,0) 22%,rgba(2,8,22,0) 100%)}
+
+/* ---------- Top chrome ---------- */
+.nav-l,.nav-r{position:absolute;top:0;z-index:3;width:0;height:0}
+.nav-l{left:0;transform-origin:0 0;transform:scale(var(--u))}
+.nav-r{right:0;transform-origin:100% 0;transform:scale(var(--u))}
+
+.brand{position:absolute;left:16px;top:29.3px;display:flex;align-items:flex-start;white-space:nowrap}
+.brand svg{display:block;flex-shrink:0;width:24px;height:24px;overflow:visible}
+.brand span{font-family:var(--f-sans);font-weight:400;font-size:21px;letter-spacing:-0.1px;line-height:1;margin-left:4px;position:relative;left:var(--nx);top:var(--ny)}
+
+.more{position:absolute;right:29.65px;top:23.83px;width:80.45px;height:35.35px;display:flex;align-items:center;padding:0 14.76px 0 15.14px;background:rgba(51,52,74,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:0;white-space:nowrap;color:#fff;transition:background-color .2s}
+.more .dots{display:block;flex-shrink:0;width:8.4px;height:8.4px;position:relative;left:0.2px;transform:translateY(0.31px)}
+.more span{font-family:var(--f-mono);font-weight:700;font-size:12px;letter-spacing:0.2px;line-height:1;margin-left:13.4px;position:relative;left:var(--nx);top:calc(var(--ny) + var(--cap-shift))}
+
+.rail{position:absolute;right:8.7px;top:11.9px;width:1.9px;height:47.2px;background:#989eac;border-radius:1px;pointer-events:none;transform-origin:50% 0;display:block}
+
+/* ---------- Stage ---------- */
+.stage{position:absolute;left:50%;top:0;width:1280px;height:800px;z-index:2;transform-origin:50% 0;transform:translateX(-50%) scale(var(--u))}
+
+.pill{position:absolute;left:502.1px;top:99.76px;height:35.3px;display:flex;align-items:center;padding:0 11.78px 0 11.92px;background:rgba(51,52,74,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:0;white-space:nowrap;transition:background-color .2s}
+.pill .sq{display:block;flex-shrink:0;width:9.3px;height:11.1px;background:#c9ccd4;position:relative;top:0.1px}
+.pill span{font-family:var(--f-mono);font-weight:700;font-size:12px;letter-spacing:0.6px;line-height:1;margin-left:18.3px;position:relative;left:var(--nx);top:calc(var(--ny) + var(--cap-shift))}
+.pill svg{display:block;flex-shrink:0;width:11px;height:10.5px;margin-left:13.5px;position:relative;top:0.15px}
+
+.stage h1{position:absolute;left:0;top:0;width:1280px;margin:0;text-align:center;white-space:nowrap;transform:translate(var(--nx),var(--ny));font-family:var(--f-display);font-weight:400;font-size:53px;letter-spacing:0;line-height:1;color:#f6f8fc}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em 0 .2em;margin:-.08em 0 -.2em}
+h1 .w>span{display:inline-block}
+
+.lede{position:absolute;left:0;top:0;width:1280px;margin:0;text-align:center;transform:translate(var(--nx),var(--ny));font-family:var(--f-sans);font-weight:400;font-size:18px;line-height:23px;color:#cfd3e0}
+br.d{display:inline}
+
+.cta{position:absolute;left:441.1px;top:303.55px;display:flex;gap:8.76px}
+
+.btn{height:51.2px;display:inline-flex;align-items:center;white-space:nowrap;font-family:var(--f-mono);font-weight:700;font-size:13.5px;letter-spacing:0.4px;line-height:1;border-radius:0;transition:filter .2s,background-color .2s}
+.btn span{position:relative;left:var(--nx);top:calc(var(--ny) + var(--cap-shift))}
+.b1{padding:0 30.35px;background:rgba(45,56,92,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff}
+.b2{padding:0 25.92px 0 25.78px;background:#f93f28;color:#331200}
+.b2 svg{display:block;flex-shrink:0;width:12px;height:12px;margin-right:22.5px;position:relative;top:0.34px}
+
+@media (hover:hover){
+  .more:hover,.pill:hover{background:rgba(66,66,96,.66)}
+  .b1:hover{background:rgba(58,72,114,.9)}
+  .b2:hover{filter:brightness(1.05)}
+}
+
+/* ---------- Intro ---------- */
+.intro .brand,.intro .more,.intro .rail,.intro .pill,.intro h1,.intro .lede,.intro .btn,.intro .card{opacity:0}
+
+/* ---------- Tablet ---------- */
+@media (min-width:511px) and (max-width:1151.98px), (min-width:511px) and (max-height:719.98px){
+  :root{--k:.9;--gut:clamp(32px,5vw,48px)}
+  .hero{height:auto;min-height:var(--vh)}
+  .nav-l,.nav-r{transform:scale(var(--k))}
+  .stage{position:relative;left:auto;top:auto;width:auto;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(clamp(70px,12.47vh,89.8px) + env(safe-area-inset-top,0px)) var(--gut) 0}
+  .pill,.stage h1,.lede,.cta{position:relative;left:auto;top:auto;transform:none}
+  .pill,.cta{zoom:var(--k)}
+  .pill span,.btn span{left:0;top:var(--cap-shift)}
+  .stage h1{width:auto;margin-top:min(calc(24.44px*var(--k)),2.9vh);font-size:clamp(40px,calc((100vw - 2*var(--gut))/16.4),calc(53px*var(--k)))}
+  .lede{width:auto;margin-top:min(calc(24px*var(--k)),2.85vh);font-size:min(calc(18px*var(--k)),calc((100vw - 2*var(--gut))/27.9));line-height:1.278}
+  .cta{margin-top:min(21.05px,2.8vh)}
+  .more::after,.pill::after{content:"";position:absolute;inset:-6px -2px}
+}
+@media (min-width:511px) and (max-width:719.98px){
+  br.d{display:none}
+  .lede{text-wrap:balance}
+  .stage h1{white-space:normal;font-size:clamp(40px,6.9vw,46px);line-height:1.06;max-width:9.6em;text-wrap:balance}
+}
+@media (min-width:511px) and (max-width:1151.98px) and (orientation:portrait){
+  :root{--k:1}
+  .stage{padding-top:calc(clamp(96px,10.5vh,150px) + env(safe-area-inset-top,0px))}
+  .stage h1{white-space:normal;font-size:clamp(44px,7.6vw,78px);line-height:1.04;max-width:9.6em;text-wrap:balance;margin-top:clamp(24px,2.6vh,34px)}
+  .lede{margin-top:clamp(22px,2.4vh,30px)}
+  .cta{margin-top:clamp(24px,2.6vh,34px)}
+}
+
+/* ---------- Phone ---------- */
+@media (max-width:510.98px){
+  :root{--gut:clamp(20px,5.5vw,24px)}
+  .hero{height:auto;min-height:100svh;min-height:var(--vh)}
+  .nav-l,.nav-r{transform:scale(.88);top:env(safe-area-inset-top,0px)}
+  .stage{position:relative;left:auto;top:auto;width:auto;height:auto;transform:none;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(clamp(80px,10.5vh,94px) + env(safe-area-inset-top,0px)) var(--gut) 0}
+  .pill,.stage h1,.lede,.cta{position:relative;left:auto;top:auto;transform:none}
+  .pill{zoom:.86}
+  .pill span,.btn span{left:0;top:var(--cap-shift)}
+  .stage h1{width:auto;margin-top:clamp(17px,2.2vh,21px);white-space:normal;font-size:clamp(32px,9.25vw,37px);line-height:1.06;max-width:9.6em;text-wrap:balance}
+  .lede{width:auto;margin-top:clamp(13px,1.8vh,16px);font-size:clamp(14px,3.72vw,15px);line-height:1.42;max-width:32em;text-wrap:pretty}
+  br.d{display:none}
+  .cta{margin-top:clamp(18px,2.4vh,22px);gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:330px}
+  .btn{height:46px;flex:1 1 auto;justify-content:center;font-size:11.5px;letter-spacing:.35px}
+  .b1{padding:0 clamp(13px,3.5vw,20px)}
+  .b2{padding:0 calc(clamp(13px,3.5vw,20px) - .34px) 0 calc(clamp(13px,3.5vw,20px) + .34px)}
+  .b2 svg{width:11px;height:11px;margin-right:clamp(12px,3.5vw,16px)}
+  .more::after,.pill::after{content:"";position:absolute;inset:-8px -4px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+  .scene{animation:none!important;transform:none!important}
+}
+</style>
+<link rel="stylesheet" href="assets/css/site.css">
+<meta name="description" content="UrbanBank — a fictional fintech bank concept: accounts, cards, the Urban App, rates and help, designed as a portfolio piece.">
+</head>
+<body>
+<section class="hero" id="hero" aria-label="UrbanBank" data-nav="dark">
+
+  <div class="photo" id="photo" aria-hidden="true">
+    <div class="scene">
+      <video autoplay muted loop playsinline preload="auto" width="1586" height="992"
+        poster="assets/images/urbanbank-hero.jpg"></video>
+      <!-- Add src="assets/videos/urbanbank-hero.mp4" (1586×992, head top at y=530) once the animated version exists. -->
+      <div class="rig">
+        <div class="card-slot">
+          <div class="card">
+            <svg class="c-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12.2" cy="11.9" r="8.45" stroke-width="2.2"/><path d="M12.2 0.1V24" stroke-width="2.1"/><path d="M0 11.9H24.4" stroke-width="2.1"/></svg>
+            <span class="c-word">urbanbank</span>
+            <i class="c-chip"></i>
+            <span class="c-num">•••• 2048</span>
+            <i class="c-sheen"></i>
+          </div>
+        </div>
+        <img class="hand" src="assets/images/urbanbank-hand.png" alt="" width="215" height="193">
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav-l">
+    <a class="brand" href="#hero" aria-label="UrbanBank home" style="--nx:-0.5px;--ny:-2.75px">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" aria-hidden="true">
+        <circle cx="12.2" cy="11.9" r="8.45" stroke-width="2"/>
+        <path d="M12.2 0.1V24" stroke-width="1.9"/>
+        <path d="M0 11.9H24.4" stroke-width="1.95"/>
+      </svg><span>urbanbank</span>
+    </a>
+  </div>
+
+  <div class="nav-r">
+    <button class="more" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu" style="--nx:0.25px;--ny:-1.0px">
+      <svg class="dots" width="8.4" height="8.4" viewBox="0 0 8.4 8.4" fill="#fff" aria-hidden="true">
+        <rect x="0" y="0" width="2.4" height="2.4"/>
+        <rect x="6" y="0" width="2.4" height="2.4"/>
+        <rect x="0" y="6" width="2.4" height="2.4"/>
+        <rect x="6" y="6" width="2.4" height="2.4"/>
+      </svg><span>MORE</span>
+    </button>
+    <span class="rail" aria-hidden="true"></span>
+  </div>
+
+  <main class="stage" id="stage">
+    <a class="pill" href="#work" style="--nx:0.75px;--ny:0px">
+      <i class="sq"></i><span>VIEW OUR URBANBANK* WORK</span><svg width="11" height="10.5" viewBox="0 0 11 10.5" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+        <path d="M1 0.9l4.2 4.35L1 9.6"/>
+        <path d="M6.2 0.9l4.2 4.35L6.2 9.6"/>
+      </svg>
+    </a>
+
+    <h1 style="--nx:-3.0px;--ny:159.5px">Move payments forward together</h1>
+
+    <p class="lede" style="--nx:-3.0px;--ny:236.5px">Smart reports from teams using UrbanBank to manage spending, issue cards,<br class="d"> and stay in control as they grow. Accounts stay secure, orderly, and dependable.</p>
+
+    <div class="cta" id="cta">
+      <a class="btn b1" href="#demo" style="--nx:-0.25px;--ny:0px"><span>SEE IT HAPPEN</span></a>
+      <a class="btn b2" href="#contact" style="--nx:0.5px;--ny:0px"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.05" aria-hidden="true">
+          <circle cx="2.3" cy="2.3" r="1.75"/>
+          <circle cx="9.7" cy="2.3" r="1.75"/>
+          <circle cx="2.3" cy="9.7" r="1.75"/>
+          <circle cx="9.7" cy="9.7" r="1.75"/>
+          <path d="M3.6 3.9L8.4 8.1"/>
+        </svg><span>DISCUSS A PLAN</span></a>
+    </div>
+  </main>
+</section>
+
+<!-- ===================== shared icons ===================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="chev" viewBox="0 0 11 10.5"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter"><path d="M1 0.9l4.2 4.35L1 9.6"/><path d="M6.2 0.9l4.2 4.35L6.2 9.6"/></g></symbol>
+  <symbol id="logo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><circle cx="12.2" cy="11.9" r="8.45" stroke-width="2"/><path d="M12.2 0.1V24" stroke-width="1.9"/><path d="M0 11.9H24.4" stroke-width="1.95"/></g></symbol>
+  <symbol id="nfc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 7.5a7 7 0 0 1 0 9"/><path d="M11 5a11 11 0 0 1 0 14"/><path d="M15 2.5a15 15 0 0 1 0 19"/></g></symbol>
+  <symbol id="check" viewBox="0 0 20 20"><g fill="none" stroke-width="1.8" stroke-linecap="square"><rect x="0.9" y="0.9" width="18.2" height="18.2" style="stroke:var(--line-2)"/><path d="M5.5 10.2l3 3 6-6.4" style="stroke:var(--acc)"/></g></symbol>
+</svg>
+
+<div class="topscrim" aria-hidden="true"></div>
+
+<!-- ===================== menu overlay ===================== -->
+<div class="menu on-dark" id="menu" role="dialog" aria-modal="true" aria-label="Site menu">
+  <button class="menu-x" type="button" aria-label="Close menu"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" stroke-width="1.6"/></svg><span>CLOSE</span></button>
+  <nav aria-label="Primary">
+    <ol>
+      <li><a href="#work" style="--i:0">Solutions</a></li>
+      <li><a href="#demo" style="--i:1">Urban App</a></li>
+      <li><a href="#cards" style="--i:2">Cards</a></li>
+      <li><a href="#about" style="--i:3">Our story</a></li>
+      <li><a href="#business" style="--i:4">Business &amp; SME</a></li>
+      <li><a href="#rates" style="--i:5">Rates</a></li>
+      <li><a href="#contact" style="--i:6">Help</a></li>
+    </ol>
+  </nav>
+  <aside>
+    <div><span class="lbl">24/7 helpdesk</span><b>16-URBAN</b></div>
+    <div><span class="lbl">From overseas</span><b>+880 0000 000 000</b></div>
+    <a class="btn b2" href="#contact"><span>OPEN AN ACCOUNT</span></a>
+    <div class="soc"><a href="#">LinkedIn</a><a href="#">Instagram</a><a href="#">YouTube</a><a href="#">X</a></div>
+  </aside>
+</div>
+
+<!-- ===================== ticker ===================== -->
+<div class="ticker" aria-label="UrbanBank at a glance">
+  <div class="ticker-track">
+    <ul><li><b>4.2M</b>&nbsp;customers</li><li><b>182</b>&nbsp;branches</li><li><b>1,140</b>&nbsp;ATMs and CRMs</li><li><b>24/7</b>&nbsp;helpdesk</li><li><b>99.98%</b>&nbsp;app uptime</li><li><b>ISO 27001</b>&nbsp;secured</li><li>Since&nbsp;<b>1983</b></li></ul>
+    <ul aria-hidden="true"><li><b>4.2M</b>&nbsp;customers</li><li><b>182</b>&nbsp;branches</li><li><b>1,140</b>&nbsp;ATMs and CRMs</li><li><b>24/7</b>&nbsp;helpdesk</li><li><b>99.98%</b>&nbsp;app uptime</li><li><b>ISO 27001</b>&nbsp;secured</li><li>Since&nbsp;<b>1983</b></li></ul>
+  </div>
+</div>
+
+<!-- ===================== solutions ===================== -->
+<section class="sec" id="work" aria-labelledby="sol-h">
+  <div class="wrap">
+    <header class="head">
+      <h2 class="h2" id="sol-h" data-split>Banking that fits your life.</h2>
+      <p class="lead" data-reveal style="--i:2">From a first savings account to a family's legacy. Pick where you are and we'll show you what fits.</p>
+      <div class="seg" role="tablist" aria-label="Customer type" data-reveal style="--i:3">
+        <i class="seg-ink" aria-hidden="true"></i>
+        <button role="tab" id="seg-personal" aria-controls="sol-panel" aria-selected="true" tabindex="0" data-seg="personal"><span>PERSONAL</span></button>
+        <button role="tab" id="seg-business" aria-controls="sol-panel" aria-selected="false" tabindex="-1" data-seg="business"><span>BUSINESS</span></button>
+        <button role="tab" id="seg-priority" aria-controls="sol-panel" aria-selected="false" tabindex="-1" data-seg="priority"><span>PRIORITY</span></button>
+      </div>
+    </header>
+
+    <div class="sol" id="sol-panel" role="tabpanel" aria-labelledby="seg-personal" data-seg="personal" data-reveal="grow">
+      <span class="hds" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="sol-card">
+        <span class="sol-tag" data-s="tag">For you and your family</span>
+        <h3 class="sol-h" data-s="title">Everyday money, sorted.</h3>
+        <p class="sol-p" data-s="copy">Accounts, cards and loans that open in the app and keep working quietly in the background.</p>
+        <ul class="sol-list" data-s="list"></ul>
+        <div class="sol-cta"><a class="btn" href="#contact" data-s="cta"><span>OPEN AN ACCOUNT</span></a></div>
+      </div>
+      <div class="sol-vis" aria-hidden="true">
+        <div class="mock" data-shift="-50">
+          <div class="mock-top"><span data-s="mlabel">Savings goals</span><i></i></div>
+          <div class="mock-fig" data-s="mfig">৳ 1,84,250</div>
+          <div class="mock-sub" data-s="msub">3 goals · + ৳ 6,400 this month</div>
+          <ul class="mock-rows" data-s="mrows"></ul>
+        </div>
+        <div class="mock-chip" data-shift="-110"><i></i><span data-s="chip">Round-ups on · ৳ 20 – 45 a day</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== urban app (pinned, colour changes per step) ===================== -->
+<section class="app" id="demo" aria-labelledby="app-h">
+  <div class="app-track">
+    <div class="app-pin">
+      <div class="app-stage" data-step="0" data-nav="dark">
+        <span class="hds" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div class="app-grid">
+          <div class="app-copy">
+            <h2 class="h2" id="app-h" data-split>Your bank, in your pocket.</h2>
+            <ol class="app-steps">
+              <li class="app-step on"><button class="st" type="button" data-i="0" aria-current="step">Move money in a tap.</button><div class="st-p"><p>Send to anyone by phone number or QR. Instant transfers to every bank and mobile wallet, free under ৳ 25,000.</p></div></li>
+              <li class="app-step"><button class="st" type="button" data-i="1">Settle bills in seconds.</button><div class="st-p"><p>Electricity, gas, internet, tuition and top-ups on autopay. One reminder, then it just happens.</p></div></li>
+              <li class="app-step"><button class="st" type="button" data-i="2">Grow savings on autopilot.</button><div class="st-p"><p>Round up every purchase into a goal that earns fixed-deposit rates. Watch the ring close, week by week.</p></div></li>
+              <li class="app-step"><button class="st" type="button" data-i="3">Ask Urban AI anything.</button><div class="st-p"><p>"How much did I spend on food in March?" Plain answers about your money, in English or Bangla.</p></div></li>
+            </ol>
+            <div class="stores">
+              <a class="btn btn--secondary" href="#"><span>APP STORE</span></a>
+              <a class="btn btn--secondary" href="#"><span>GOOGLE PLAY</span></a>
+            </div>
+          </div>
+          <div class="phone-wrap" aria-hidden="true">
+            <div class="phone on-dark"><div class="screen">
+              <div class="scr on">
+                <div class="scr-top"><span>9:41</span><span>Urban</span></div>
+                <div class="scr-label">Available balance</div>
+                <div class="scr-bal">৳ 84,250<small>.40</small></div>
+                <div class="scr-label">Send to</div>
+                <div class="contacts"><span>RA</span><span class="sel">NS</span><span>TK</span><span>MH</span><span>+</span></div>
+                <div class="amt">৳ 2,500</div>
+                <div class="keypad"><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>.</b><b>0</b><b>←</b></div>
+                <div class="send"><span>SEND TO NUSRAT</span><span>»</span></div>
+              </div>
+              <div class="scr">
+                <div class="scr-top"><span>9:41</span><span>Bills</span></div>
+                <div class="scr-label">Due this week</div>
+                <div class="scr-bal">৳ 6,980</div>
+                <div class="bills">
+                  <div class="bill paid" style="--k:0"><i>⚡</i><div>Electricity<small>DESCO · auto</small></div><em>Paid</em><span class="tick"></span></div>
+                  <div class="bill paid" style="--k:1"><i>◎</i><div>Internet<small>Fibre 100 Mbps</small></div><em>Paid</em><span class="tick"></span></div>
+                  <div class="bill paid" style="--k:2"><i>▲</i><div>Mobile top-up<small>Prepaid</small></div><em>Paid</em><span class="tick"></span></div>
+                  <div class="bill" style="--k:3"><i>✎</i><div>School tuition<small>Due Friday</small></div><em>Fri</em><span class="tick"></span></div>
+                </div>
+              </div>
+              <div class="scr">
+                <div class="scr-top"><span>9:41</span><span>Goals</span></div>
+                <div class="scr-label">Sylhet trip · December</div>
+                <div class="goal"><svg viewBox="0 0 180 180"><circle class="bg" cx="90" cy="90" r="70"/><circle class="fg" cx="90" cy="90" r="70"/></svg><div class="gl">70%<small>৳ 35,000 of 50,000</small></div></div>
+                <div class="rounds"><div>Coffee, Banani<b>+ ৳ 20</b></div><div>Groceries<b>+ ৳ 45</b></div><div>Ride share<b>+ ৳ 15</b></div></div>
+              </div>
+              <div class="scr">
+                <div class="scr-top"><span>9:41</span><span>Urban AI</span></div>
+                <div class="chat">
+                  <div class="bub me" style="--k:0">How much did I spend on food in March?</div>
+                  <div class="bub ai" style="--k:1">৳ 12,430: 18% less than February. Groceries were the biggest share.
+                    <div class="mini"><i style="--h:60%;--k:0"></i><i style="--h:82%;--k:1"></i><i style="--h:70%;--k:2"></i><i class="hi" style="--h:52%;--k:3"></i></div>
+                  </div>
+                </div>
+                <div class="ask"><span>Ask about your money…</span><b>↑</b></div>
+              </div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== cards ===================== -->
+<section class="sec cards-sec" id="cards" aria-labelledby="cards-h">
+  <div class="wrap cards-grid">
+    <div class="cards-copy">
+      <h2 class="h2" id="cards-h" data-split>A card for every chapter.</h2>
+      <p class="lead" data-reveal style="--i:2">Accepted in 200+ countries, contactless by default, and frozen or unfrozen from the app in one tap.</p>
+      <div class="tiers" role="tablist" aria-label="Card tier" data-reveal style="--i:3">
+        <button role="tab" id="tier-classic" aria-controls="tier-panel" aria-selected="false" tabindex="-1" data-tier="classic"><span>CLASSIC</span></button>
+        <button role="tab" id="tier-signature" aria-controls="tier-panel" aria-selected="true" tabindex="0" data-tier="signature"><span>SIGNATURE</span></button>
+        <button role="tab" id="tier-metal" aria-controls="tier-panel" aria-selected="false" tabindex="-1" data-tier="metal"><span>METAL</span></button>
+      </div>
+      <div role="tabpanel" id="tier-panel" aria-labelledby="tier-signature"><ul class="perks" data-reveal style="--i:4"></ul></div>
+      <div class="fee" data-reveal style="--i:5">
+        <div><span class="lbl">Annual fee</span><strong data-fee>৳ 0</strong></div>
+        <div><span class="lbl">Rewards</span><strong data-rew>1×</strong></div>
+        <a class="btn b2" href="#contact"><span>APPLY NOW</span></a>
+      </div>
+    </div>
+    <div class="card-block" id="cardStage" data-reveal="grow">
+      <span class="hds" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="bigcard" id="bigcard" role="button" tabindex="0" aria-pressed="false" aria-label="Flip the card to see the back">
+        <div class="face front">
+          <div class="bc-row bc-top"><span class="bc-brand"><svg><use href="#logo"/></svg>urbanbank</span><span class="bc-tier" data-tiername>SIGNATURE</span></div>
+          <i class="bc-chip"></i>
+          <svg class="bc-nfc"><use href="#nfc"/></svg>
+          <div class="bc-row bc-num"><span>5412</span><span>7700</span><span>2048</span><span>1983</span></div>
+          <div class="bc-row bc-bot"><span>NUSRAT S. AHMED</span><span>Valid 11/31</span></div>
+        </div>
+        <div class="face back">
+          <i class="bc-strip"></i><i class="bc-sig"></i><span class="bc-cvv">913</span>
+          <p class="bc-fine">This card is property of UrbanBank PLC (a fictional bank). If found, please return to any UrbanBank branch or call 16-URBAN.</p>
+        </div>
+      </div>
+      <span class="flip-hint" aria-hidden="true">Tap or click to flip</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== our story: floating portraits ===================== -->
+<section class="story" id="about" aria-labelledby="her-h">
+  <div class="story-in">
+    <figure class="pp p1" data-shift="-150"><div class="pp-img" data-reveal="photo"><img src="assets/images/p-rokeya.jpg" alt="Rokeya, smiling, in a green sari" width="360" height="450" loading="lazy"></div><figcaption><b>Rokeya, 71</b>Customer since 1983</figcaption></figure>
+    <figure class="pp p2" data-shift="-60"><div class="pp-img" data-reveal="photo" style="--i:1"><img src="assets/images/p-imran.jpg" alt="Imran, in a light shirt, looking up" width="360" height="450" loading="lazy"></div><figcaption><b>Imran, 44</b>Home loan, 2016</figcaption></figure>
+    <figure class="pp p3" data-shift="-230"><div class="pp-img" data-reveal="photo" style="--i:2"><img src="assets/images/p-ayra.jpg" alt="Ayra, a young girl, smiling" width="360" height="450" loading="lazy"></div><figcaption><b>Ayra, 9</b>First savings, 2025</figcaption></figure>
+    <figure class="pp p4" data-shift="-100"><div class="pp-img" data-reveal="photo" style="--i:3"><img src="assets/images/p-nadia.jpg" alt="Nadia in her textile studio" width="360" height="450" loading="lazy"></div><figcaption><b>Nadia, 36</b>Textile studio owner</figcaption></figure>
+    <figure class="pp p5" data-shift="-190"><div class="pp-img" data-reveal="photo" style="--i:4"><img src="assets/images/p-tanvir.jpg" alt="Tanvir holding his UrbanBank card" width="360" height="450" loading="lazy"></div><figcaption><b>Tanvir, 27</b>Opened in the app</figcaption></figure>
+    <div class="story-copy">
+      <h2 class="h2" id="her-h" data-split>Three generations bank with us.</h2>
+      <p class="lead" data-reveal style="--i:2">For more than four decades, families have trusted us to grow, protect and pass on what matters. Grandparents opened their first savings with us; their grandchildren open theirs in the app.</p>
+      <div data-reveal style="--i:3;margin-top:30px"><a class="go" href="#timeline">See our timeline <svg><use href="#chev"/></svg></a></div>
+    </div>
+  </div>
+  <div class="wrap stats" data-reveal>
+    <div class="stat"><div class="num"><span data-count="43">0</span></div><span class="lbl">Years serving families</span></div>
+    <div class="stat"><div class="num"><span data-count="4.2" data-dec="1">0</span>M</div><span class="lbl">Customers today</span></div>
+    <div class="stat"><div class="num"><span data-count="64">0</span></div><span class="lbl">Districts, every one covered</span></div>
+  </div>
+</section>
+
+<!-- ===================== timeline (pinned, navy panel) ===================== -->
+<section class="tl on-dark" id="timeline" aria-labelledby="tl-h">
+  <div class="tl-track">
+    <div class="tl-pin">
+      <div class="pnl" data-nav="dark" aria-hidden="true"><span class="hds"><i></i><i></i><i></i><i></i></span></div>
+      <div class="tl-head">
+        <h2 class="h2" id="tl-h" data-split>Four decades, one direction.</h2>
+      </div>
+      <div class="tl-rail">
+        <div class="tl-row">
+          <span class="tl-line"></span><span class="tl-fill"></span>
+          <article class="era"><div class="yr">1983</div><h3 class="h3">A city cooperative</h3><p class="small">Twelve founders, one branch in Motijheel and a promise: banking that keeps its word.</p></article>
+          <article class="era"><div class="yr">1994</div><h3 class="h3">The first ATM network</h3><p class="small">Cash at 2 a.m. became normal. Forty machines across Dhaka and Chattogram.</p></article>
+          <article class="era"><div class="yr">2004</div><h3 class="h3">Cards for everyone</h3><p class="small">A national debit and credit programme, and the first contactless pilots in 2012.</p></article>
+          <article class="era"><div class="yr">2013</div><h3 class="h3">Shariah-compliant window</h3><p class="small">Islamic banking products, side by side with conventional accounts.</p></article>
+          <article class="era"><div class="yr">2017</div><h3 class="h3">Banking in your pocket</h3><p class="small">The first Urban App: transfers, bills and statements in one place.</p></article>
+          <article class="era"><div class="yr">2021</div><h3 class="h3">Green finance desk</h3><p class="small">Dedicated lending for solar homes, efficient factories and climate-smart farms.</p></article>
+          <article class="era"><div class="yr">2026</div><h3 class="h3">Urban AI</h3><p class="small">An assistant that explains your money in plain words, in English and Bangla.</p></article>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== business (cobalt panel, deep inner card) ===================== -->
+<section class="sec pnl-sec biz on-dark" id="business" aria-labelledby="biz-h">
+  <div class="pnl pnl--cobalt" data-nav="dark" aria-hidden="true"><span class="hds"><i></i><i></i><i></i><i></i></span></div>
+  <div class="wrap biz-grid">
+    <div class="biz-card">
+      <span class="sol-tag">Business and SME</span>
+      <h2 class="h2" id="biz-h" data-split>Built for makers, traders and teams.</h2>
+      <p class="lead" data-reveal style="--i:2">From a one-loom studio to a 400-person factory: accounts, trade and credit that move at the speed of your orders.</p>
+      <ul class="checks" data-reveal style="--i:3">
+        <li style="--i:0"><svg><use href="#check"/></svg><span><b>Open a small LC in minutes</b> and track it to the port.</span></li>
+        <li style="--i:1"><svg><use href="#check"/></svg><span><b>Payroll and bulk payments</b> with maker–checker approvals.</span></li>
+        <li style="--i:2"><svg><use href="#check"/></svg><span><b>Collateral-free working capital</b> up to ৳ 50 lakh for women-led SMEs.</span></li>
+        <li style="--i:3"><svg><use href="#check"/></svg><span><b>Open banking APIs</b> for collections and real-time reconciliation.</span></li>
+      </ul>
+      <div class="btn-row" data-reveal style="--i:4">
+        <a class="btn b2" href="#contact"><span>TALK TO A BANKER</span></a>
+        <a class="btn btn--tertiary" href="#products"><span>SME PRODUCTS</span></a>
+      </div>
+    </div>
+    <div class="biz-photo">
+      <figure class="photo-frame" data-reveal="photo" style="margin:0">
+        <img src="assets/images/business-maker.jpg" alt="A textile entrepreneur in her studio, holding a tablet" width="896" height="1120" loading="lazy" data-parallax="0.08">
+      </figure>
+      <div class="dash" data-reveal data-shift="-70" style="--i:3">
+        <span class="lbl">Receivables this quarter</span>
+        <div class="val">৳ <span data-count="1284500" data-sep>0</span><span class="up">▲ 12.4%</span></div>
+        <svg viewBox="0 0 300 70" preserveAspectRatio="none"><defs><linearGradient id="sparkfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b380" stop-opacity=".28"/><stop offset="1" stop-color="#f2b380" stop-opacity="0"/></linearGradient></defs>
+          <path class="area" d="M0 58 L30 52 L60 55 L90 40 L120 44 L150 30 L180 34 L210 20 L240 24 L270 10 L300 6 L300 70 L0 70Z"/>
+          <path class="spark" d="M0 58 L30 52 L60 55 L90 40 L120 44 L150 30 L180 34 L210 20 L240 24 L270 10 L300 6"/></svg>
+        <div class="rows"><div><span class="lbl">Open LCs</span><b>7 · on track</b></div><div><span class="lbl">Payroll</span><b>Fri · 48 staff</b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== products ===================== -->
+<section class="sec" id="products" aria-labelledby="prod-h" style="overflow:hidden">
+  <header class="wrap head">
+    <h2 class="h2" id="prod-h" data-split>What people open most.</h2>
+    <p class="lead" data-reveal style="--i:2">Drag to explore. Every product opens in the app in under six minutes.</p>
+  </header>
+  <div class="car" id="car" data-reveal style="--i:2">
+    <div class="car-row">
+      <a class="prod" href="#rates"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Savings</span><div class="big">8.50%<small>Up to, per year</small></div><h3 class="h3">Prime Savings</h3><p class="small">Interest calculated daily, paid monthly. No minimum after month one.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+      <a class="prod" href="#cards"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Debit card</span><div class="big">5%<small>Cashback on groceries</small></div><h3 class="h3">UrbanMaxx Debit</h3><p class="small">Contactless, virtual-first and freezable in the app.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+      <a class="prod" href="#contact"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Students</span><div class="big">48h<small>To open your file</small></div><h3 class="h3">Study Abroad File</h3><p class="small">Tuition remittance, living-cost transfers and a forex card in one file.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+      <a class="prod" href="#business"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Trade</span><div class="big">৳0<small>LC issuance fee, first one</small></div><h3 class="h3">Starter LC</h3><p class="small">A small letter of credit for first-time importers, opened online.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+      <a class="prod" href="#rates"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Deposit</span><div class="big">9.50%<small>5-year DPS</small></div><h3 class="h3">Monthly Saver (DPS)</h3><p class="small">From ৳ 500 a month. Builds quietly toward something big.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+      <a class="prod" href="#impact"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Home loan</span><div class="big">−0.5%<small>Rate cut for solar homes</small></div><h3 class="h3">Green Home Loan</h3><p class="small">Lower rates for homes with rooftop solar and efficient design.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+      <a class="prod" href="#rates"><svg class="glyph"><use href="#logo"/></svg><span class="tag">Remittance</span><div class="big">+2.5%<small>Incentive on inflows</small></div><h3 class="h3">Remit Wallet</h3><p class="small">Receive from 40+ countries straight into any account, instantly.</p><span class="go">Details <svg><use href="#chev"/></svg></span></a>
+    </div>
+  </div>
+  <div class="wrap car-ui">
+    <button class="car-btn prev" type="button" aria-label="Previous products"><svg><use href="#chev"/></svg></button>
+    <button class="car-btn next" type="button" aria-label="Next products"><svg><use href="#chev"/></svg></button>
+    <div class="car-prog" aria-hidden="true"><i></i></div>
+  </div>
+</section>
+
+<!-- ===================== scroll band ===================== -->
+<div class="sband" aria-hidden="true">
+  <div class="sb-row" data-sb="-1"><span>Save smarter</span><span>Spend freely</span><span>Grow together</span><span>Save smarter</span><span>Spend freely</span><span>Grow together</span></div>
+  <div class="sb-row ghost" data-sb="1"><span>Since 1983</span><span>Every district</span><span>Open 24/7</span><span>Since 1983</span><span>Every district</span><span>Open 24/7</span></div>
+</div>
+
+<!-- ===================== rates ===================== -->
+<section class="sec" id="rates" aria-labelledby="rates-h">
+  <div class="wrap">
+    <header class="head">
+      <h2 class="h2" id="rates-h" data-split>Rates, in the open.</h2>
+      <p class="lead" data-reveal style="--i:2">Exchange, deposit and savings rates, updated through the day. Plan your next move with the calculator.</p>
+    </header>
+    <div class="rates-grid">
+      <div class="panel" data-reveal style="--i:1">
+        <div class="panel-head"><span class="ph">Exchange rates, in taka</span><span class="live"><i></i><span id="fxTime">Live</span></span></div>
+        <table class="fx" id="fx">
+          <thead><tr><th>Currency</th><th>We buy</th><th>We sell</th><th class="hide-s">Change</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <div class="dep">
+          <div><span class="lbl">Savings</span><b>4.50%</b></div>
+          <div><span class="lbl">FD, 12 months</span><b>9.00%</b></div>
+          <div><span class="lbl">DPS, 5 years</span><b>9.50%</b></div>
+        </div>
+        <p class="note">Indicative demo data for a fictional bank. Not an offer.</p>
+      </div>
+      <div class="panel calc" data-reveal style="--i:2">
+        <div class="panel-head"><span class="ph">Fixed deposit calculator</span></div>
+        <label for="amt">Deposit amount</label>
+        <div class="row"><output id="amtOut">৳ 5,00,000</output></div>
+        <input class="range" type="range" id="amt" min="10000" max="5000000" step="10000" value="500000">
+        <label>Term</label>
+        <div class="terms" role="group" aria-label="Term">
+          <button type="button" aria-pressed="false" data-m="3" data-r="8.25">3M</button>
+          <button type="button" aria-pressed="false" data-m="6" data-r="8.50">6M</button>
+          <button type="button" aria-pressed="true" data-m="12" data-r="9.00">12M</button>
+          <button type="button" aria-pressed="false" data-m="24" data-r="9.25">24M</button>
+          <button type="button" aria-pressed="false" data-m="36" data-r="9.40">36M</button>
+        </div>
+        <div class="result">
+          <span class="lbl">At maturity · <span id="rateOut">9.00%</span> a year, compounded quarterly</span>
+          <div class="tot" id="totOut">৳ 5,46,542</div>
+          <div class="split-bar"><i id="barP" style="width:91%"></i><i id="barI" style="width:9%"></i></div>
+          <div class="legend"><span>Principal</span><span id="intOut">Interest ৳ 46,542</span></div>
+        </div>
+        <p class="note">Illustration only, before tax and excise duty.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== impact (navy panel) ===================== -->
+<section class="sec pnl-sec impact on-dark" id="impact" aria-labelledby="imp-h">
+  <div class="pnl" data-nav="dark" aria-hidden="true"><span class="hds"><i></i><i></i><i></i><i></i></span></div>
+  <div class="wrap">
+    <header class="head">
+      <h2 class="h2" id="imp-h" data-split>Banking that leaves things better.</h2>
+      <p class="lead" data-reveal style="--i:2">Our 2025 sustainability report, in four numbers.</p>
+    </header>
+    <div class="impact-grid">
+      <div class="imp" data-reveal style="--i:0;--v:.62"><svg class="ring" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36"/></svg><div class="num">৳<span data-count="48">0</span><sup>bn</sup></div><p class="small">Green and sustainable finance disbursed since 2021.</p></div>
+      <div class="imp" data-reveal style="--i:1;--v:.41"><svg class="ring" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36"/></svg><div class="num"><span data-count="1.2" data-dec="1">0</span><sup>M</sup></div><p class="small">Accounts held by women, 41% of all new accounts this year.</p></div>
+      <div class="imp" data-reveal style="--i:2;--v:.86"><svg class="ring" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36"/></svg><div class="num"><span data-count="86">0</span><sup>%</sup></div><p class="small">Of transactions now fully paperless, from opening to closing.</p></div>
+      <div class="imp" data-reveal style="--i:3;--v:.55"><svg class="ring" viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36"/></svg><div class="num"><span data-count="180" data-sep>0</span><sup>K</sup></div><p class="small">Solar home systems financed in rural districts.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== help ===================== -->
+<section class="sec" id="contact" aria-labelledby="help-h">
+  <div class="wrap">
+    <header class="head">
+      <h2 class="h2" id="help-h" data-split>Here to help, anytime.</h2>
+      <p class="lead" data-reveal style="--i:2">Call, write or walk in. Real people, around the clock.</p>
+    </header>
+    <div class="help-grid">
+      <div class="hcard" data-reveal data-shift="-24" style="--i:0"><svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M8 4h7l3 8-4 3a20 20 0 0 0 11 11l3-4 8 3v7c0 2-2 4-4 4C17 36 4 23 4 8c0-2 2-4 4-4z"/></svg><h3 class="h3">Helpdesk</h3><p class="small">Available 24 hours a day, 7 days a week.</p><div class="tel">16-URBAN<small>Locally · +880 0000 000 000 from overseas</small></div></div>
+      <a class="hcard" href="#" data-reveal data-shift="-56" style="--i:1"><svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><rect x="4" y="7" width="32" height="24"/><path d="M4 9l16 12L36 9"/><path d="M12 36h16"/></svg><h3 class="h3">UrbanAssist</h3><p class="small">Submit queries, service requests and feedback, and track every update online.</p><span class="go" style="margin-top:22px">Open a request <svg><use href="#chev"/></svg></span></a>
+      <a class="hcard" href="#" data-reveal data-shift="-88" style="--i:2"><svg class="ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><rect x="10" y="3" width="20" height="34"/><path d="M16 31h8"/><path d="M15 11h2M19 11h2M23 11h2M15 16h2M19 16h2M23 16h2M15 21h2M19 21h2M23 21h2"/></svg><h3 class="h3">Smart IVR</h3><p class="small">Instant, secure self-service for balances, card blocks and statements.</p><span class="go" style="margin-top:22px">How it works <svg><use href="#chev"/></svg></span></a>
+    </div>
+    <div class="finder">
+      <div class="panel" data-reveal style="--i:1">
+        <div class="f-ctrl">
+          <div class="f-search"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5.5"/><path d="M11 11l4 4"/></svg><input id="fq" type="search" placeholder="Search a city or area" aria-label="Search branches and ATMs"></div>
+          <div class="chips" role="group" aria-label="Location type"><button type="button" aria-pressed="true" data-k="all">ALL</button><button type="button" aria-pressed="false" data-k="branch">BRANCH</button><button type="button" aria-pressed="false" data-k="atm">ATM</button><button type="button" aria-pressed="false" data-k="priority">PRIORITY</button></div>
+        </div>
+        <ul class="f-list" id="flist"></ul>
+      </div>
+      <div class="panel map" id="map" data-reveal style="--i:2" aria-label="Map of locations (not to scale)">
+        <span class="lbl cap">Not to scale · 182 branches · 1,140 ATMs</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== finale: red call to action + inset footer ===================== -->
+<div class="finale" data-nav="light">
+  <section class="cta-band" aria-labelledby="cta-h">
+    <div class="ghost" aria-hidden="true"><span>open in six minutes ·</span><span>open in six minutes ·</span></div>
+    <div class="wrap inner">
+      <h2 class="h2" id="cta-h" data-split>Open an account in six minutes.</h2>
+      <p class="lead" data-reveal style="--i:2">Your NID, a selfie and a signature on screen. No branch visit, no paper.</p>
+      <div class="row" data-reveal style="--i:3">
+        <a class="btn btn--secondary" href="#demo"><span>GET THE APP</span></a>
+        <a class="btn btn--tertiary" href="#contact"><span>VISIT A BRANCH</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot on-dark" data-nav="dark">
+    <span class="hds" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <div class="wrap foot-top">
+      <div>
+        <a class="brandline" href="#hero" aria-label="UrbanBank home"><svg><use href="#logo"/></svg><span>urbanbank</span></a>
+        <p class="small">A fictional fintech bank, designed as a portfolio concept. Not a real financial institution.</p>
+        <div class="hot"><span class="lbl">Helpdesk, 24/7</span><b>16-URBAN</b></div>
+      </div>
+      <div><h4>About us</h4><ul><li><a href="#about">Overview</a></li><li><a href="#">Investor relations</a></li><li><a href="#impact">Sustainability</a></li><li><a href="#">Awards and recognition</a></li><li><a href="#">Leadership</a></li><li><a href="#">Careers</a></li></ul></div>
+      <div><h4>Rates</h4><ul><li><a href="#rates">Deposit rates</a></li><li><a href="#rates">Lending rates</a></li><li><a href="#rates">Exchange rates</a></li><li><a href="#">Schedule of charges</a></li></ul></div>
+      <div><h4>Reports</h4><ul><li><a href="#">Annual report</a></li><li><a href="#">Sustainability report</a></li><li><a href="#">Quarterly statements</a></li><li><a href="#">Basel III disclosures</a></li></ul></div>
+      <div><h4>Need help?</h4><ul><li><a href="#contact">Our locations</a></li><li><a href="#contact">Find an ATM</a></li><li><a href="#contact">UrbanAssist</a></li><li><a href="#contact">Smart IVR</a></li><li><a href="#">Complaint cell</a></li></ul></div>
+    </div>
+    <div class="foot-mark" aria-hidden="true" data-reveal="fade"></div>
+    <div class="wrap foot-bot">
+      <span>© 2026 UrbanBank PLC · Concept work</span>
+      <nav aria-label="Legal"><a href="#">Privacy</a><a href="#">Terms of use</a><a href="#">Sitemap</a><a href="#hero">Back to top ↑</a></nav>
+    </div>
+  </footer>
+</div>
+
+<!-- Layout engine -->
+<script>
+(function(){
+  var IW=1586, IH=992, CROWN=530, GAP_D=49.24, GAP_M=26, OVERSCAN=1.00078, K_T=.9, MAX_ZOOM=1.4;
+  var root=document.documentElement;
+  var hero=document.getElementById('hero');
+  var photo=document.getElementById('photo');
+  var stage=document.getElementById('stage');
+  var cta=document.getElementById('cta');
+  var DESK=window.matchMedia('(min-width:1152px) and (min-height:720px)');
+  var PHONE=window.matchMedia('(max-width:510.98px)');
+
+  function clamp(v,lo,hi){return Math.min(Math.max(v,lo),hi)}
+
+  function run(){
+    var vw=root.clientWidth, vh=window.innerHeight;
+    var u=Math.min(vw/1280, vh/800);
+    root.style.setProperty('--u', u);
+    root.style.setProperty('--vh', vh+'px');
+
+    var d=DESK.matches, m=PHONE.matches, t=!d&&!m;
+
+    var hr=hero.getBoundingClientRect();
+    var cb=cta.getBoundingClientRect().bottom-hr.top;
+    var kv=parseFloat(getComputedStyle(root).getPropertyValue('--k'));
+    var k=isNaN(kv)?K_T:kv;
+
+    var crown=cb+(d?GAP_D*u:t?GAP_D*k:GAP_M);
+    var H=hr.height;
+    var cover=Math.max(vw/IW, H/IH);
+    var s=Math.max(cover, (H-crown)/(IH-CROWN));
+    if(s>cover*MAX_ZOOM){
+      s=cover*MAX_ZOOM;
+      crown=H-(IH-CROWN)*s;
+    }
+    s*=OVERSCAN;
+
+    var fx=(vw/H<1)?815:IW/2;
+    var x0=clamp(vw/2-fx*s, vw-IW*s, 0);
+    var y0=crown-CROWN*s;
+
+    photo.style.setProperty('--s', s);
+    photo.style.setProperty('--x0', x0+'px');
+    photo.style.setProperty('--y0', y0+'px');
+  }
+
+  var raf=0;
+  function schedule(){
+    if(raf) return;
+    raf=requestAnimationFrame(function(){raf=0;run();});
+  }
+
+  run();
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+  if(window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
+  [DESK,PHONE].forEach(function(mq){
+    if(mq.addEventListener) mq.addEventListener('change', schedule);
+    else if(mq.addListener) mq.addListener(schedule);
+  });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(schedule);
+  if(window.ResizeObserver) new ResizeObserver(schedule).observe(stage);
+})();
+</script>
+
+<!-- Entrance -->
+<script>
+(function(){
+  var root=document.documentElement;
+  if(!root.classList.contains('intro')) return;
+
+  var EXPO='cubic-bezier(.16,1,.3,1)', QUART='cubic-bezier(.25,1,.5,1)', SHUTTER='cubic-bezier(.76,0,.24,1)';
+
+  function start(){
+    if(!root.classList.contains('intro')) return;
+    var d=window.matchMedia('(max-width:510.98px)').matches?.75:1;
+    var anims=[];
+    function tw(el,frames,delay,dur,ease){
+      if(!el) return null;
+      var a=el.animate(frames,{delay:delay*1000,duration:dur*1000,easing:ease,fill:'backwards'});
+      anims.push(a);
+      return a;
+    }
+    function rise(px){return [{opacity:0,translate:'0 '+(px*d)+'px'},{opacity:1,translate:'0 0'}]}
+
+    var q=function(s){return document.querySelector(s)};
+    var h1=q('.stage h1'), b1=q('.b1'), b2=q('.b2');
+
+    // split headline into masked words
+    var original=h1.innerHTML;
+    var words=h1.textContent.trim().split(/\s+/);
+    h1.innerHTML=words.map(function(w){return '<span class="w"><span>'+w+'</span></span>'}).join(' ');
+
+    tw(q('.brand'), rise(-8), .15, .8, QUART);
+    tw(q('.more'), rise(-8), .25, .8, QUART);
+    tw(q('.rail'), [{scale:'1 0'},{scale:'1 1'}], .35, .9, EXPO);
+    tw(q('.pill'), [{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}], .30, .75, SHUTTER);
+
+    var wordAnims=[];
+    h1.querySelectorAll('.w>span').forEach(function(el,i){
+      wordAnims.push(tw(el, [{translate:'0 132%'},{translate:'0 0'}], .45+i*.055, 1.05, EXPO));
+    });
+
+    tw(q('.lede'), rise(12), .85, .9, QUART);
+
+    var wipe=[{clipPath:'inset(100% 0 0 0)'},{clipPath:'inset(0% 0 0 0)'}];
+    tw(b1, wipe, 1.05, .75, EXPO);
+    tw(b1.querySelector('span'), rise(8), 1.15, .7, QUART);
+    tw(b2, wipe, 1.13, .75, EXPO);
+    tw(b2.querySelector('span'), rise(8), 1.23, .7, QUART);
+    tw(b2.querySelector('svg'), rise(8), 1.23, .7, QUART);
+
+    // Card: slides in from the left, overshoots a touch and tucks in behind his fingers,
+    // then a light sheen crosses it. Offsets are in the card's own (rotated) frame, in photo px.
+    var card=q('.card');
+    if(card){
+      tw(card, [
+        {offset:0,   opacity:0, translate:(-300*d)+'px '+(-60*d)+'px', rotate:'-32deg', scale:'1.12'},
+        {offset:.3,  opacity:1},
+        {offset:.8,  opacity:1, translate:'5px 2px', rotate:'2.5deg', scale:'1'},
+        {offset:1,   opacity:1, translate:'0px 0px', rotate:'0deg', scale:'1'}
+      ], 1.3, 1.4, 'cubic-bezier(.33,1,.68,1)');
+      tw(card.querySelector('.c-sheen'), [{transform:'skewX(-18deg) translateX(-120%)'},{transform:'skewX(-18deg) translateX(420%)'}], 2.45, .9, QUART);
+    }
+
+    root.classList.remove('intro');
+
+    function done(list){return Promise.all(list.map(function(a){return a.finished}))}
+    done(wordAnims).then(function(){h1.innerHTML=original}).catch(function(){});
+    done(anims).then(function(){
+      anims.forEach(function(a){a.cancel()});
+      root.classList.add('intro-done');
+    }).catch(function(){});
+  }
+
+  var ready=(document.fonts&&document.fonts.ready)?document.fonts.ready:Promise.resolve();
+  ready.then(function(){requestAnimationFrame(start)});
+})();
+</script>
+
+<!-- Video playback -->
+<script>
+(function(){
+  var v=document.querySelector('#photo video');
+  if(!v) return;
+  function play(){
+    v.muted=true;
+    var p=v.play();
+    if(p&&p.catch) p.catch(function(){});
+  }
+  play();
+  v.addEventListener('canplay', play);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) play(); });
+  var kicked=false, evs=['pointerdown','touchstart','scroll'];
+  function kick(){
+    if(kicked) return;
+    kicked=true;
+    evs.forEach(function(e){window.removeEventListener(e,kick,{passive:true})});
+    play();
+  }
+  evs.forEach(function(e){window.addEventListener(e,kick,{passive:true})});
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
